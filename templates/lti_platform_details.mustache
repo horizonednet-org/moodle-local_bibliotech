@@ -1,0 +1,100 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_bibliotech/lti_platform_details
+
+    Renders setup instructions, copyable LTI 1.3 Platform values, and troubleshooting tips
+    for registration in Bibliotech Hub.
+}}
+<div class="card border-secondary mb-2" style="max-width: 760px;">
+    <div class="card-header d-flex justify-content-between align-items-center py-2">
+        <span class="font-weight-bold">{{#str}} hub_panel_title, local_bibliotech {{/str}}</span>
+        {{#configured}}
+            <span class="badge badge-success bg-success text-white">
+                {{#str}} hub_status_configured, local_bibliotech, {{deployment_id}} {{/str}}
+            </span>
+        {{/configured}}
+        {{^configured}}
+            <span class="badge badge-warning bg-warning text-dark">
+                {{#str}} hub_status_unconfigured, local_bibliotech {{/str}}
+            </span>
+        {{/configured}}
+    </div>
+    <div class="card-body py-3">
+        <div class="alert alert-info py-2 px-3 mb-3 small">
+            <div class="font-weight-bold mb-1">{{#str}} hub_setup_heading, local_bibliotech {{/str}}</div>
+            <ol class="pl-3 mb-2">
+                <li>{{#str}} hub_setup_step1, local_bibliotech {{/str}}</li>
+                <li>{{#str}} hub_setup_step2, local_bibliotech {{/str}}</li>
+                <li>{{#str}} hub_setup_step3, local_bibliotech {{/str}}</li>
+                <li>{{#str}} hub_setup_step4, local_bibliotech {{/str}}</li>
+            </ol>
+            <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+                <a href="{{hub_lti_url}}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">
+                    {{#str}} hub_open_link, local_bibliotech {{/str}}
+                    <i class="fa fa-external-link ml-1" aria-hidden="true"></i>
+                </a>
+                <a href="{{manage_tools_url}}" class="btn btn-sm btn-outline-secondary">
+                    {{#str}} hub_manage_tools_link, local_bibliotech {{/str}}
+                </a>
+            </div>
+        </div>
+
+        {{#fields}}
+        <div class="form-group row mb-2 align-items-center">
+            <label for="bibliotech_hub_{{key}}_{{uniqid}}" class="col-md-4 col-form-label col-form-label-sm font-weight-bold">
+                {{label}}{{#required}} <span class="text-danger">*</span>{{/required}}
+            </label>
+            <div class="col-md-8">
+                <div class="input-group input-group-sm">
+                    <input type="text"
+                           id="bibliotech_hub_{{key}}_{{uniqid}}"
+                           class="form-control form-control-sm text-monospace bg-light"
+                           value="{{value}}"
+                           readonly>
+                    <div class="input-group-append">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-action="copytoclipboard"
+                                data-clipboard-target="#bibliotech_hub_{{key}}_{{uniqid}}"
+                                data-clipboard-success-message="{{copiedmessage}}"
+                                title="{{#str}} copytoclipboard, core {{/str}}">
+                            {{#pix}} t/copy, core {{/pix}}
+                            {{#str}} copy_button, local_bibliotech {{/str}}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{/fields}}
+
+        <details class="mt-3 pt-2 border-top small text-muted">
+            <summary class="font-weight-bold text-dark" style="cursor: pointer;">
+                {{#str}} hub_troubleshooting_heading, local_bibliotech {{/str}}
+            </summary>
+            <ul class="pl-3 mt-2 mb-0">
+                <li>{{#str}} hub_troubleshooting_issuer, local_bibliotech {{/str}}</li>
+                <li>{{#str}} hub_troubleshooting_ids, local_bibliotech {{/str}}</li>
+                <li>{{#str}} hub_troubleshooting_privacy, local_bibliotech {{/str}}</li>
+                <li>{{#str}} hub_troubleshooting_access, local_bibliotech {{/str}}</li>
+            </ul>
+        </details>
+    </div>
+</div>
+{{#js}}
+    require(['core/copy_to_clipboard']);
+{{/js}}

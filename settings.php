@@ -25,69 +25,155 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
+    global $CFG;
+    require_once($CFG->dirroot . '/mod/lti/locallib.php');
+
     $settings = new admin_settingpage('local_bibliotech', get_string('pluginname', 'local_bibliotech'));
 
+    $synccallback = ['\local_bibliotech\lti_manager', 'sync_lti_tool'];
+
+    // Copyable Moodle Platform details for Bibliotech Hub registration.
+    $settings->add(new \local_bibliotech\admin_setting_platform_details(
+        'local_bibliotech/platform_details',
+        get_string('setting_platform_details', 'local_bibliotech'),
+        get_string('setting_platform_details_desc', 'local_bibliotech')
+    ));
+
+    // LTI 1.3 Tool Configuration section.
+    $settings->add(new admin_setting_heading(
+        'local_bibliotech/lti_heading',
+        get_string('setting_lti_heading', 'local_bibliotech'),
+        get_string('setting_lti_heading_desc', 'local_bibliotech')
+    ));
+
     // Base API URL.
-    $settings->add(new admin_setting_configtext(
+    $baseurlsetting = new admin_setting_configtext(
         'local_bibliotech/base_url',
         get_string('setting_base_url', 'local_bibliotech'),
         get_string('setting_base_url_desc', 'local_bibliotech'),
-        '',
+        \local_bibliotech\lti_manager::DEFAULT_BASE_URL,
         PARAM_URL
-    ));
+    );
+    $baseurlsetting->set_updatedcallback($synccallback);
+    $settings->add($baseurlsetting);
 
     // Client ID.
-    $settings->add(new admin_setting_configtext(
+    $clientidsetting = new admin_setting_configtext(
         'local_bibliotech/client_id',
         get_string('setting_client_id', 'local_bibliotech'),
         get_string('setting_client_id_desc', 'local_bibliotech'),
         '',
-        PARAM_RAW
-    ));
+        PARAM_RAW_TRIMMED
+    );
+    $clientidsetting->set_updatedcallback($synccallback);
+    $settings->add($clientidsetting);
 
     // Public Keyset Path.
-    $settings->add(new admin_setting_configtext(
+    $publickeysetsetting = new admin_setting_configtext(
         'local_bibliotech/public_keyset',
         get_string('setting_public_keyset', 'local_bibliotech'),
         get_string('setting_public_keyset_desc', 'local_bibliotech'),
         '/.well-known/jwks.json',
         PARAM_RAW
-    ));
+    );
+    $publickeysetsetting->set_updatedcallback($synccallback);
+    $settings->add($publickeysetsetting);
 
     // Initiate Login Path.
-    $settings->add(new admin_setting_configtext(
+    $initiateloginsetting = new admin_setting_configtext(
         'local_bibliotech/initiate_login',
         get_string('setting_initiate_login', 'local_bibliotech'),
         get_string('setting_initiate_login_desc', 'local_bibliotech'),
         '/api/v1/lti/login',
         PARAM_RAW
-    ));
+    );
+    $initiateloginsetting->set_updatedcallback($synccallback);
+    $settings->add($initiateloginsetting);
 
     // Redirection URIs Path.
-    $settings->add(new admin_setting_configtext(
+    $redirectionurissetting = new admin_setting_configtext(
         'local_bibliotech/redirection_uris',
         get_string('setting_redirection_uris', 'local_bibliotech'),
         get_string('setting_redirection_uris_desc', 'local_bibliotech'),
         '/api/v1/lti/launch',
         PARAM_RAW
-    ));
+    );
+    $redirectionurissetting->set_updatedcallback($synccallback);
+    $settings->add($redirectionurissetting);
 
     // Content Selection Path.
-    $settings->add(new admin_setting_configtext(
+    $contentselectionsetting = new admin_setting_configtext(
         'local_bibliotech/content_selection',
         get_string('setting_content_selection', 'local_bibliotech'),
         get_string('setting_content_selection_desc', 'local_bibliotech'),
         '/api/v1/lti/deep-link',
         PARAM_RAW
-    ));
+    );
+    $contentselectionsetting->set_updatedcallback($synccallback);
+    $settings->add($contentselectionsetting);
 
     // Custom Parameters.
-    $settings->add(new admin_setting_configtextarea(
+    $customparamssetting = new admin_setting_configtextarea(
         'local_bibliotech/custom_parameters',
         get_string('setting_custom_parameters', 'local_bibliotech'),
         get_string('setting_custom_parameters_desc', 'local_bibliotech'),
         'moodle_user_id={$User.id}',
         PARAM_RAW
+    );
+    $customparamssetting->set_updatedcallback($synccallback);
+    $settings->add($customparamssetting);
+
+    // LTI Privacy Settings section.
+    $settings->add(new admin_setting_heading(
+        'local_bibliotech/privacy_heading',
+        get_string('setting_privacy_heading', 'local_bibliotech'),
+        get_string('setting_privacy_heading_desc', 'local_bibliotech')
+    ));
+
+    $privacyoptions = [
+        LTI_SETTING_NEVER => get_string('privacy_never', 'local_bibliotech'),
+        LTI_SETTING_ALWAYS => get_string('privacy_always', 'local_bibliotech'),
+        LTI_SETTING_DELEGATE => get_string('privacy_delegate', 'local_bibliotech'),
+    ];
+
+    // Share launcher's name.
+    $sendnamesetting = new admin_setting_configselect(
+        'local_bibliotech/send_name',
+        get_string('setting_send_name', 'local_bibliotech'),
+        get_string('setting_send_name_desc', 'local_bibliotech'),
+        LTI_SETTING_ALWAYS,
+        $privacyoptions
+    );
+    $sendnamesetting->set_updatedcallback($synccallback);
+    $settings->add($sendnamesetting);
+
+    // Share launcher's email.
+    $sendemailsetting = new admin_setting_configselect(
+        'local_bibliotech/send_email',
+        get_string('setting_send_email', 'local_bibliotech'),
+        get_string('setting_send_email_desc', 'local_bibliotech'),
+        LTI_SETTING_ALWAYS,
+        $privacyoptions
+    );
+    $sendemailsetting->set_updatedcallback($synccallback);
+    $settings->add($sendemailsetting);
+
+    // Accept grades from tool.
+    $acceptgradessetting = new admin_setting_configselect(
+        'local_bibliotech/accept_grades',
+        get_string('setting_accept_grades', 'local_bibliotech'),
+        get_string('setting_accept_grades_desc', 'local_bibliotech'),
+        LTI_SETTING_NEVER,
+        $privacyoptions
+    );
+    $acceptgradessetting->set_updatedcallback($synccallback);
+    $settings->add($acceptgradessetting);
+
+    // Access & Display Settings section.
+    $settings->add(new admin_setting_heading(
+        'local_bibliotech/access_heading',
+        get_string('setting_access_heading', 'local_bibliotech'),
+        ''
     ));
 
     // Profile Field Shortname.
@@ -121,9 +207,4 @@ if ($hassiteconfig) {
     ));
 
     $ADMIN->add('localplugins', $settings);
-
-    // Sync LTI tool configuration if plugin is configured.
-    if (!empty(get_config('local_bibliotech', 'base_url')) && !empty(get_config('local_bibliotech', 'client_id'))) {
-        \local_bibliotech\lti_manager::sync_lti_tool();
-    }
 }

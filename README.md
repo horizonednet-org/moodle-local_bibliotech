@@ -44,9 +44,11 @@ Bibliotech offers integrated access to hundreds of expert-curated theological an
    - Log in to your Moodle site as an Administrator.
    - Navigate to **Site Administration > Notifications** (or run `php admin/cli/upgrade.php` via command line).
    - Follow the prompts to complete the installation.
-3. **Configure Settings**:
+3. **Connect to Bibliotech Hub**:
    - Go to **Site Administration > Plugins > Local plugins > Bibliotech**.
-   - Enter your Bibliotech Base API URL and Client ID. Saving settings automatically syncs the LTI pre-configured tool.
+   - On install, `local_bibliotech` automatically provisions the LTI 1.3 External Tool (`https://api.uat.bibliotech.global` by default) and generates a Client ID.
+   - Click **Open Bibliotech Hub (LTI Platform)** in the **Bibliotech Hub Registration** panel (e.g., <https://uat.bibliotech.global/ltiplatform>) and use the **Copy** buttons to paste your Moodle site's Platform URL, Client ID, Deployment ID, and LTI endpoints into Bibliotech Hub.
+   - Set **Status** to **Active**, select the **Organization**, and save.
 
 ---
 

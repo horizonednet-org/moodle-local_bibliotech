@@ -51,5 +51,11 @@ function xmldb_local_bibliotech_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026091100, 'local', 'bibliotech');
     }
 
+    if ($oldversion < 2026121600) {
+        // Re-sync LTI tool configuration with deep-linking endpoint, privacy defaults, and stored type ID.
+        \local_bibliotech\lti_manager::sync_lti_tool();
+        upgrade_plugin_savepoint(true, 2026121600, 'local', 'bibliotech');
+    }
+
     return true;
 }
